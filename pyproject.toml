@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "volforecast"
+version = "0.1.0"
+description = "Walk-forward volatility forecasting: HAR, GARCH, EWMA vs ridge and gradient boosting"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "numpy",         # vectorised numerics
+    "pandas",        # time series tables, rolling windows
+    "scipy",         # statistical distributions (Diebold-Mariano p-values)
+    "statsmodels",   # OLS for HAR, autocorrelation diagnostics
+    "arch",          # GARCH(1,1) estimation
+    "scikit-learn",  # ridge, gradient boosting, time-series splits
+    "yfinance",      # free daily OHLC prices
+    "matplotlib",    # figures
+]
+
+[project.optional-dependencies]
+dev = ["jupyter", "pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
