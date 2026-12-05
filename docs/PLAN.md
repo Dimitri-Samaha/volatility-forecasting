@@ -2,7 +2,7 @@
 
 | Deadline | Step |
 |---|---|
-| 13 Dec 2026 | Repo, structure, pyproject, first commit |
+| 06-13 Dec 2026 | Repo, structure, pyproject, first commit |
 | 10 Jan 2027 | Universe chosen and justified, yfinance download script |
 | 24 Jan | Data cleaning (splits, missing days), realized volatility target defined |
 | 31 Jan | Baselines: historical vol and EWMA, evaluation harness (MSE, QLIKE) |
