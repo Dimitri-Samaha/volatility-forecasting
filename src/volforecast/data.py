@@ -1,5 +1,7 @@
 import logging
 import time
+
+import numpy as np
 import pandas as pd
 from pathlib import Path
 import yfinance as yf
@@ -147,6 +149,53 @@ def download_universe(
     if failures:
         raise RuntimeError(f"{len(failures)} of {len(tickers)} tickers failed: {failures}")
     return saved
+
+
+def find_extreme_wicks(df: pd.DataFrame, threshold_pct: float = 8.0, volume_window: int = 60) -> pd.DataFrame:
+    """Days where High or Low is far from where the price actually traded (the "wick").
+
+    The body of a day is the interval between Open and Close. The upper wick is the distance (in %
+    of log price) from the top of the body to the High, the lower wick from the bottom of the body to
+    the Low. A very large wick with a small close to close move means the price went far and came back:
+    either a real but brief event (flash crash) or a wrong print.
+
+    ``volume_ratio`` is the volume of the day over the median volume of the previous ``volume_window``
+    days. A real event usually comes with a high volume, a wrong print does not.
+
+    Returns only the days whose largest wick is at least ``threshold_pct`` percent.
+    """
+    body_high = df[["Open", "Close"]].max(axis=1)
+    body_low = df[["Open", "Close"]].min(axis=1)
+    out = pd.DataFrame(
+        {
+            "wick_up_pct": 100 * np.log(df["High"] / body_high),
+            "wick_dn_pct": 100 * np.log(body_low / df["Low"]),
+            "range_pct": 100 * np.log(df["High"] / df["Low"]),
+            "return_pct": 100 * np.log(df["Close"]).diff(),
+            "volume_ratio": df["Volume"] / df["Volume"].rolling(volume_window).median().shift(1),
+        }
+    )
+    out["wick_pct"] = out[["wick_up_pct", "wick_dn_pct"]].max(axis=1)
+    return out[out["wick_pct"] >= threshold_pct]
+
+
+# Days recognised as wrong prints after the checks of notebooks/03_data_checks.ipynb.
+# Raw files are never modified: the correction is applied on a copy, on request.
+KNOWN_BAD_PRINTS = {
+    "PG": {"2008-11-25": "Low 16% below the body on a normal volume day, no news, flat market"},
+}
+
+
+def apply_known_corrections(ticker: str, df: pd.DataFrame) -> pd.DataFrame:
+    """Copy of ``df`` where High and Low of the known wrong prints are replaced by the top and the
+    bottom of the body of the day (max and min of Open and Close). Other days are untouched."""
+    out = df.copy()
+    for day in KNOWN_BAD_PRINTS.get(ticker, {}):
+        stamp = pd.Timestamp(day)
+        if stamp in out.index:
+            out.loc[stamp, "High"] = max(out.loc[stamp, "Open"], out.loc[stamp, "Close"])
+            out.loc[stamp, "Low"] = min(out.loc[stamp, "Open"], out.loc[stamp, "Close"])
+    return out
 
 
 if __name__ == "__main__":

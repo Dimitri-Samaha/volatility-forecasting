@@ -45,6 +45,22 @@ Consequences:
 
 A paid data provider with versioned history would remove this limitation. It is out of scope for a project built on free data.
 
+### Only daily prices, so the volatility target is a proxy
+
+The variance of a day is never observed, only prices are. The target is a proxy built from daily Open, High, Low and Close (no intraday data, which would give a much more precise measure). The **main target** is the Parkinson range estimator plus the squared overnight gap, which measures the whole close to close day with less noise than the squared return. The **robustness target** is the squared return, which uses closing prices only. Every result is reported on both. The reasons are in `notebooks/02_target.ipynb`.
+
+### Extreme High and Low prices
+
+The Parkinson part squares the range of the day, so one wrong extreme price would distort the target. All days where the High or the Low lies 8% or more beyond the Open and Close were checked against news and volume (`notebooks/03_data_checks.ipynb`): 24 asset days on 15 dates.
+
+- 23 fall on dates with a documented or plausible market event and a high volume. They are kept: they are what a volatility model has to face.
+- **One is treated as a wrong print and corrected**: PG on 2008-11-25 (no event found, normal volume, flat market). Its High and Low are replaced by the top and bottom of the day's body, on a copy of the data. This is a judgement on the balance of the evidence, not a proof.
+- **PG remains fragile.** The flash crash of 2010-05-06 (PG fell about 37% in minutes) is a real event but a very brief one, and it weighs 8.6% of PG's total variance in the main target. It is kept, and results on PG will be reported with and without that day.
+
+### SPY is an ETF, not the S&P 500 index
+
+In late 2008 some SPY daily returns differ from the index by up to about 3 points (for example 2008-10-13: +14.5% for SPY against +11.6% for the index). The cause is not established. The target studied for SPY is the volatility of the ETF.
+
 ## Reproduce
 
 To be written (environment setup, data download, how to run the experiments).
