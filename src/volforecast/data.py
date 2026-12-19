@@ -186,16 +186,21 @@ KNOWN_BAD_PRINTS = {
 }
 
 
-def apply_known_corrections(ticker: str, df: pd.DataFrame) -> pd.DataFrame:
-    """Copy of ``df`` where High and Low of the known wrong prints are replaced by the top and the
-    bottom of the body of the day (max and min of Open and Close). Other days are untouched."""
+def clip_to_body(df: pd.DataFrame, days) -> pd.DataFrame:
+    """Copy of ``df`` where High and Low of the given days are replaced by the top and the bottom of
+    the body of the day (max and min of Open and Close). Other days are untouched."""
     out = df.copy()
-    for day in KNOWN_BAD_PRINTS.get(ticker, {}):
+    for day in days:
         stamp = pd.Timestamp(day)
         if stamp in out.index:
             out.loc[stamp, "High"] = max(out.loc[stamp, "Open"], out.loc[stamp, "Close"])
             out.loc[stamp, "Low"] = min(out.loc[stamp, "Open"], out.loc[stamp, "Close"])
     return out
+
+
+def apply_known_corrections(ticker: str, df: pd.DataFrame) -> pd.DataFrame:
+    """Apply ``clip_to_body`` to the known wrong prints of ``ticker`` (see ``KNOWN_BAD_PRINTS``)."""
+    return clip_to_body(df, KNOWN_BAD_PRINTS.get(ticker, {}))
 
 
 if __name__ == "__main__":
