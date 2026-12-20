@@ -2,11 +2,11 @@
 
 Walk-forward forecasting of daily volatility: classical baselines (historical volatility, EWMA, GARCH(1,1), HAR) against machine learning models (ridge regression, gradient boosting), compared with QLIKE and MSE and a Diebold-Mariano test.
 
-**Status: work in progress.** The data pipeline, the volatility targets, the evaluation harness, the baselines (historical volatility, EWMA) and a walk forward GARCH(1,1) are done. The sections marked "to be written" are filled in as the project advances.
+**Status: work in progress.** Done: data pipeline, volatility targets, evaluation harness, baselines (historical volatility, EWMA), walk forward GARCH(1,1) and walk forward HAR. Next: Diebold-Mariano test, ridge regression, gradient boosting. Details of every step live in [docs/](docs/); this page only gives the summary and the links.
 
 ## Problem
 
-To be written.
+Forecast the volatility of a stock over the next 1, 5 and 22 trading days from its own past prices, and measure honestly which model does best. Everything is evaluated out of sample with a walk forward procedure (no use of the future), with two losses (MSE and QLIKE). Out of scope: trading strategies, PnL, intraday data.
 
 ## Data
 
@@ -23,13 +23,48 @@ Each asset is stored as one CSV file in `data/raw/` (not committed, see "Reprodu
 
 ## Method
 
-To be written.
+- **Target**: variance of the next $h$ days, measured with a proxy built from daily Open, High, Low, Close (Parkinson range plus overnight gap; squared return as robustness check). See [targets](docs/targets.md).
+- **Models**: historical volatility (22 and 252 days), EWMA ($\lambda=0.94$), GARCH(1,1), HAR. Machine learning models (ridge, gradient boosting) are next.
+- **Validation**: walk forward, expanding window, re-estimation every 22 days, an embargo for models trained on a forward target. See [walk forward](docs/walk-forward.md).
+- **Losses**: MSE and QLIKE, reported as ratios to the EWMA. See [evaluation](docs/evaluation.md).
 
 ## Results
 
-To be written.
+Mean over the 9 assets of the QLIKE ratio to EWMA(0.94), main target, 2008 to 2026 (below 1 is better). Descriptive only: no significance test yet.
+
+| Model | h = 1 | h = 5 | h = 22 |
+|---|---|---|---|
+| GARCH(1,1) | 1.01 | 1.02 | 0.93 |
+| HAR | 0.93 | 0.93 | 0.91 |
+| GARCH(1,1), from 2010 | 0.98 | 0.96 | 0.84 |
+| HAR, from 2010 | 0.92 | 0.91 | 0.83 |
+
+What these numbers do not say: with squared returns as target HAR's advantage disappears; both models do much worse than EWMA in the 2008 crisis; PG changes conclusions because of one day (the 2010 flash crash). Read [HAR](docs/har.md) and [GARCH](docs/garch.md) before quoting any figure.
+
+## Documentation
+
+Every step, choice and technicality has its own page.
+
+| Page | Content |
+|---|---|
+| [docs/data.md](docs/data.md) | Source, universe, download, validation checks |
+| [docs/targets.md](docs/targets.md) | Variance proxies, forward target, annualization |
+| [docs/data-checks.md](docs/data-checks.md) | Extreme High and Low prices, the PG correction and the flash crash |
+| [docs/evaluation.md](docs/evaluation.md) | MSE, QLIKE, scoring samples, reference model |
+| [docs/baselines.md](docs/baselines.md) | Historical volatility and EWMA |
+| [docs/garch.md](docs/garch.md) | GARCH(1,1), estimation, information control, results |
+| [docs/har.md](docs/har.md) | HAR, embargo, floor, results and caveats |
+| [docs/walk-forward.md](docs/walk-forward.md) | The estimation calendar and the embargo |
+| [docs/decisions.md](docs/decisions.md) | Every decision and whether it was made before or after seeing results |
+| [docs/PLAN.md](docs/PLAN.md) | Plan and deadlines |
+
+Notebooks (run in order): [01 exploration](notebooks/01_exploration.ipynb), [02 target](notebooks/02_target.ipynb), [03 data checks](notebooks/03_data_checks.ipynb), [04 baselines](notebooks/04_baselines.ipynb), [05 GARCH](notebooks/05_garch.ipynb), [06 HAR](notebooks/06_har.ipynb).
+
+Code in [src/volforecast/](src/volforecast/): `data.py`, `targets.py`, `baselines.py`, `evaluation.py`, `garch.py`, `har.py`, `walkforward.py`. Tests in [tests/](tests/).
 
 ## Limitations
+
+Summary here, full discussion in [data](docs/data.md) and [data checks](docs/data-checks.md). The statistical limits of the comparison are in [decisions](docs/decisions.md).
 
 ### The data is a snapshot, and re-downloading gives slightly different numbers
 
@@ -63,7 +98,15 @@ In late 2008 some SPY daily returns differ from the index by up to about 3 point
 
 ## Reproduce
 
-To be written (environment setup, data download, how to run the experiments).
+```
+python -m venv .venv
+.venv\Scripts\activate          # Windows; on Linux or macOS: source .venv/bin/activate
+pip install -e ".[dev]"
+python -m volforecast.data      # downloads the prices into data/raw (not committed)
+pytest                          # all tests
+```
+
+Then run the notebooks 01 to 06 in order. Prices come from Yahoo Finance and are rewritten over time (see above), so a new download will not reproduce the numbers bit for bit. GARCH estimations are cached in `data/processed/` (not committed); the first run of notebook 05 takes about a minute on a multi core machine.
 
 ## License
 

@@ -95,3 +95,25 @@ def test_end_to_end_alignment_with_the_target():
     forecast = variance_forecast(historical_level(v, 22), 5)
     table = evaluate_models({"hist": forecast}, target)
     assert table.loc["hist", "mse"] == pytest.approx(0.0) and table.loc["hist", "qlike"] == pytest.approx(0.0)
+
+
+def test_standard_samples_and_scoring_protocol():
+    from volforecast.evaluation import ratio_to_reference, score_assets, standard_samples
+
+    idx = pd.to_datetime(["2008-06-02", "2008-10-01", "2009-06-01", "2020-03-02", "2021-01-04"])
+    s = standard_samples(idx)
+    assert s["all"] is None
+    assert s["crises"].tolist() == [False, True, False, True, False]
+    assert s["outside crises"].tolist() == [True, False, True, False, True]
+    assert s["crisis 2008-09"].tolist() == [False, True, False, False, False]
+    assert s["crisis 2020"].tolist() == [False, False, False, True, False]
+    assert s["2010 onwards"].tolist() == [False, False, False, True, True]
+
+    # a tiny universe: model "b" forecasts twice the target, "a" is perfect
+    dates = pd.bdate_range("2012-01-02", periods=30)
+    target = pd.Series(np.linspace(1.0, 2.0, 30), index=dates)
+    built = {"X": {1: {"forecasts": {"a": target.copy(), "b": 2 * target}, "main": target, "r2": target}}}
+    res = score_assets(built)
+    assert set(res["sample"]) == set(standard_samples(dates)) and set(res["model"]) == {"a", "b"}
+    r = ratio_to_reference(res[res["target"] == "main"], "mse", ["a", "b"], "b")
+    assert (r["a"] == 0).all() and (r["b"] == 1).all()

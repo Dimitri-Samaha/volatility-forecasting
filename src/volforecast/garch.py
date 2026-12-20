@@ -25,6 +25,8 @@ import numpy as np
 import pandas as pd
 from arch import arch_model
 
+from volforecast.walkforward import refit_schedule
+
 CACHE_VERSION = 1   # change it when the estimation code changes, to invalidate the saved results
 
 
@@ -76,16 +78,13 @@ def garch_walk_forward(
       (omega in decimal units), the persistence alpha + beta and the long run daily variance.
     """
     r = 100 * returns.dropna()
-    n = len(r)
-    if first_train >= n:
-        raise ValueError("first_train is not smaller than the number of returns")
     model = arch_model(r, mean="Zero", vol="GARCH", p=1, q=1, rescale=False)
 
     pieces, records = [], []
-    for pos in range(first_train - 1, n - 1, refit_every):
+    for pos, end in refit_schedule(len(r), first_train, refit_every):
         res = _best_fit(model, r, pos)
         variance = res.forecast(horizon=max_horizon, start=r.index[pos], reindex=False).variance
-        block = variance.iloc[:refit_every].cumsum(axis=1) / 1e4          # percent^2 -> decimal, summed over the horizon
+        block = variance.iloc[: end - pos].cumsum(axis=1) / 1e4          # percent^2 -> decimal, summed over the horizon
         block.columns = range(1, max_horizon + 1)
         pieces.append(block)
 
