@@ -2,7 +2,7 @@
 
 Walk-forward forecasting of daily volatility: classical baselines (historical volatility, EWMA, GARCH(1,1), HAR) against machine learning models (ridge regression, gradient boosting), compared with QLIKE and MSE and a Diebold-Mariano test.
 
-**Status: work in progress.** Done: data pipeline, volatility targets, evaluation harness, baselines (historical volatility, EWMA), walk forward GARCH(1,1) and walk forward HAR. Next: Diebold-Mariano test, ridge regression, gradient boosting. Details of every step live in [docs/](docs/); this page only gives the summary and the links.
+**Status: work in progress.** Done: data pipeline, volatility targets, evaluation harness, baselines (historical volatility, EWMA), walk forward GARCH(1,1) and walk forward HAR and the Diebold-Mariano test. Next: ridge regression, gradient boosting. Details of every step live in [docs/](docs/); this page only gives the summary and the links.
 
 ## Problem
 
@@ -27,10 +27,11 @@ Each asset is stored as one CSV file in `data/raw/` (not committed, see "Reprodu
 - **Models**: historical volatility (22 and 252 days), EWMA ($\lambda=0.94$), GARCH(1,1), HAR. Machine learning models (ridge, gradient boosting) are next.
 - **Validation**: walk forward, expanding window, re-estimation every 22 days, an embargo for models trained on a forward target. See [walk forward](docs/walk-forward.md).
 - **Losses**: MSE and QLIKE, reported as ratios to the EWMA. See [evaluation](docs/evaluation.md).
+- **Significance**: Diebold-Mariano test with Newey-West variance for overlapping targets. See [significance](docs/significance.md).
 
 ## Results
 
-Mean over the 9 assets of the QLIKE ratio to EWMA(0.94), main target, 2008 to 2026 (below 1 is better). Descriptive only: no significance test yet.
+Mean over the 9 assets of the QLIKE ratio to EWMA(0.94), main target, 2008 to 2026 (below 1 is better). Significance per asset (Diebold-Mariano) is in [docs/significance.md](docs/significance.md): HAR is significantly better than EWMA at 1 day for 7 assets out of 9, but at 22 days no model is a significant winner over the whole sample.
 
 | Model | h = 1 | h = 5 | h = 22 |
 |---|---|---|---|
@@ -54,13 +55,14 @@ Every step, choice and technicality has its own page.
 | [docs/baselines.md](docs/baselines.md) | Historical volatility and EWMA |
 | [docs/garch.md](docs/garch.md) | GARCH(1,1), estimation, information control, results |
 | [docs/har.md](docs/har.md) | HAR, embargo, floor, results and caveats |
+| [docs/significance.md](docs/significance.md) | Diebold-Mariano test with Newey-West variance, Holm correction, results |
 | [docs/walk-forward.md](docs/walk-forward.md) | The estimation calendar and the embargo |
 | [docs/decisions.md](docs/decisions.md) | Every decision and whether it was made before or after seeing results |
 | [docs/PLAN.md](docs/PLAN.md) | Plan and deadlines |
 
-Notebooks (run in order): [01 exploration](notebooks/01_exploration.ipynb), [02 target](notebooks/02_target.ipynb), [03 data checks](notebooks/03_data_checks.ipynb), [04 baselines](notebooks/04_baselines.ipynb), [05 GARCH](notebooks/05_garch.ipynb), [06 HAR](notebooks/06_har.ipynb).
+Notebooks (run in order): [01 exploration](notebooks/01_exploration.ipynb), [02 target](notebooks/02_target.ipynb), [03 data checks](notebooks/03_data_checks.ipynb), [04 baselines](notebooks/04_baselines.ipynb), [05 GARCH](notebooks/05_garch.ipynb), [06 HAR](notebooks/06_har.ipynb), [07 significance](notebooks/07_significance.ipynb).
 
-Code in [src/volforecast/](src/volforecast/): `data.py`, `targets.py`, `baselines.py`, `evaluation.py`, `garch.py`, `har.py`, `walkforward.py`. Tests in [tests/](tests/).
+Code in [src/volforecast/](src/volforecast/): `data.py`, `targets.py`, `baselines.py`, `evaluation.py`, `garch.py`, `har.py`, `walkforward.py`, `significance.py`. Tests in [tests/](tests/).
 
 ## Limitations
 
@@ -106,7 +108,7 @@ python -m volforecast.data      # downloads the prices into data/raw (not commit
 pytest                          # all tests
 ```
 
-Then run the notebooks 01 to 06 in order. Prices come from Yahoo Finance and are rewritten over time (see above), so a new download will not reproduce the numbers bit for bit. GARCH estimations are cached in `data/processed/` (not committed); the first run of notebook 05 takes about a minute on a multi core machine.
+Then run the notebooks 01 to 07 in order. Prices come from Yahoo Finance and are rewritten over time (see above), so a new download will not reproduce the numbers bit for bit. GARCH estimations are cached in `data/processed/` (not committed); the first run of notebook 05 takes about a minute on a multi core machine.
 
 ## License
 

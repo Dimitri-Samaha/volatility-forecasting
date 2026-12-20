@@ -47,4 +47,4 @@ Losses are reported as **ratios to a reference model** (`ewma94`) on the same as
 
 ## What is not done yet
 
-No significance test: a ratio of 0.96 may be noise. The Diebold-Mariano test, with a Newey-West variance for the overlapping targets, is planned (see [PLAN.md](PLAN.md)). Until then, differences of a few percent must not be over-interpreted.
+The mean ratios alone do not say whether a ratio of 0.96 is noise. That is the job of the Diebold-Mariano test, with a Newey-West variance for the overlapping targets: see [significance.md](significance.md).

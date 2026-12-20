@@ -65,6 +65,6 @@ Without PG, HAR's ratios are 0.91, 0.92, 0.92 (whole sample) and 0.91, 0.89, 0.8
 
 ## Limits
 
-- No significance test yet: the differences are descriptive. The Diebold-Mariano test with Newey-West variance (overlapping targets) is the next step.
+- Significance: see [significance.md](significance.md). HAR is significantly better than EWMA and GARCH at 1 day for most assets, but not at 22 days over the whole sample.
 - HAR uses only the three averages and the variance proxy; extra inputs (return signs, other assets) are for the later ML models.
 - Coefficients are re-estimated on an expanding window; no robust estimation, so extreme days weigh a lot in OLS.

@@ -20,12 +20,13 @@ Every choice made in the project, what was considered, and **whether it was fixe
 | GARCH starting points | one start | three starts, best likelihood | **after** an anomaly in the first results (CAT) | [garch.md](garch.md) |
 | Model of HAR | log variance, other lags | levels, lags 1, 5, 22 | before | [har.md](har.md) |
 | HAR floor | none | smallest training mean variance, never triggered | before | [har.md](har.md) |
+| Significance test | none; bootstrap | Diebold-Mariano, Bartlett lags h-1, HLN correction, Holm over 9 assets | before | [significance.md](significance.md) |
 | Standard scoring samples: whole, outside crises, crises | | | before | [evaluation.md](evaluation.md) |
 | Samples "from 2010", "crisis 2008-09", "crisis 2020" | | added | **after** seeing the first GARCH results, so exploratory | [evaluation.md](evaluation.md) |
 
 ## Known weaknesses of the procedure
 
 - The universe is 9 assets, all large and liquid US stocks: results may not extend to small caps or other markets.
-- There is no significance test yet. All differences between models are descriptive until the Diebold-Mariano test is added.
+- The Diebold-Mariano test is run per asset on correlated assets, and its overlap correction is imperfect at 22 days ([significance.md](significance.md)).
 - The main target and HAR share the same proxy, which may favour HAR ([har.md](har.md)).
 - Several comparisons are made (3 horizons, 9 assets, several samples). Without a correction for multiple testing, a few "wins" are expected by chance.
