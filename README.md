@@ -2,7 +2,7 @@
 
 Walk-forward forecasting of daily volatility: classical baselines (historical volatility, EWMA, GARCH(1,1), HAR) against machine learning models (ridge regression, gradient boosting), compared with QLIKE and MSE and a Diebold-Mariano test.
 
-**Status: work in progress.** The data pipeline, the volatility targets, the evaluation harness and the two baselines (historical volatility, EWMA) are done. The sections marked "to be written" are filled in as the project advances.
+**Status: work in progress.** The data pipeline, the volatility targets, the evaluation harness, the baselines (historical volatility, EWMA) and a walk forward GARCH(1,1) are done. The sections marked "to be written" are filled in as the project advances.
 
 ## Problem
 
