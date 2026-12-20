@@ -1,5 +1,7 @@
 # GARCH(1,1)
 
+[Documentation index](README.md) | [Project README](../README.md)
+
 The classical model with a return to a long run level and parameters estimated on data.
 
 Code: [`src/volforecast/garch.py`](../src/volforecast/garch.py). Notebook: [`05_garch.ipynb`](../notebooks/05_garch.ipynb). Tests: [`tests/test_garch.py`](../tests/test_garch.py). Estimation calendar: [walk-forward.md](walk-forward.md).

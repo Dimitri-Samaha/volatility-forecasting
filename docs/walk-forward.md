@@ -1,5 +1,7 @@
 # Walk forward validation
 
+[Documentation index](README.md) | [Project README](../README.md)
+
 How every model is estimated and scored without ever using the future.
 
 Code: [`src/volforecast/walkforward.py`](../src/volforecast/walkforward.py) (calendar), used by [`garch.py`](../src/volforecast/garch.py) and [`har.py`](../src/volforecast/har.py). Tests: [`tests/test_har.py`](../tests/test_har.py), [`tests/test_garch.py`](../tests/test_garch.py).

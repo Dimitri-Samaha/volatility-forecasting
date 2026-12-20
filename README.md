@@ -2,7 +2,28 @@
 
 Walk-forward forecasting of daily volatility: classical baselines (historical volatility, EWMA, GARCH(1,1), HAR) against machine learning models (ridge regression, gradient boosting), compared with QLIKE and MSE and a Diebold-Mariano test.
 
-**Status: work in progress.** Done: data pipeline, volatility targets, evaluation harness, baselines (historical volatility, EWMA), walk forward GARCH(1,1) and walk forward HAR and the Diebold-Mariano test. Next: ridge regression, gradient boosting. Details of every step live in [docs/](docs/); this page only gives the summary and the links.
+**Status: work in progress.** Done: data pipeline, volatility targets, evaluation harness, baselines (historical volatility, EWMA), walk forward GARCH(1,1) and walk forward HAR and the Diebold-Mariano test. Next: ridge regression, gradient boosting. Details of every step live in [docs/](docs/); this page gives the summary and the links.
+
+## Key findings so far
+
+Everything below is on 9 US assets, main target, out of sample, ratios of the QLIKE loss to an EWMA baseline.
+
+1. **The proxy matters.** Variance is not observed. Using the daily range and the overnight gap instead of the squared return gives a much less noisy target, and changes which differences between models can be seen ([targets](docs/targets.md)).
+2. **EWMA is a hard baseline.** It beats historical averages of 22 and 252 days, and a GARCH(1,1) fed only with returns does not clearly beat it at short horizons ([baselines](docs/baselines.md), [GARCH](docs/garch.md)).
+3. **HAR is the best model so far** at 1 day (7% better QLIKE, significant for 7 assets out of 9), but at 22 days no model is a significant winner, and the HAR advantage disappears when the target is the squared return ([HAR](docs/har.md), [significance](docs/significance.md)).
+4. **Every model fails in the 2008 crisis**, because it is estimated on three calm years.
+
+The next question is whether machine learning models with more inputs can improve on HAR.
+
+## Repository layout
+
+```
+src/volforecast/   code: data, targets, baselines, garch, har, walkforward, evaluation, significance
+tests/             unit tests (hand computed cases, no leakage checks)
+notebooks/         seven notebooks with outputs, one per step (see notebooks/README.md)
+docs/              one page per step and decision (see docs/README.md)
+data/              raw and processed data, not committed
+```
 
 ## Problem
 
@@ -44,7 +65,7 @@ What these numbers do not say: with squared returns as target HAR's advantage di
 
 ## Documentation
 
-Every step, choice and technicality has its own page.
+Every step, choice and technicality has its own page; [docs/README.md](docs/README.md) gives the reading order and [notebooks/README.md](notebooks/README.md) the notebooks.
 
 | Page | Content |
 |---|---|

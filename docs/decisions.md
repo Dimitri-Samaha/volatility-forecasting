@@ -1,5 +1,7 @@
 # Decision log
 
+[Documentation index](README.md) | [Project README](../README.md)
+
 Every choice made in the project, what was considered, and **whether it was fixed before or after seeing results**. A choice made after looking at results is less trustworthy (it can fit the sample), so these are marked and reported as exploratory.
 
 | Decision | Alternatives | Choice | Fixed | Details |

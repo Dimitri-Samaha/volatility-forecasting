@@ -1,5 +1,7 @@
 # Baselines: historical volatility and EWMA
 
+[Documentation index](README.md) | [Project README](../README.md)
+
 The simple models every later model has to beat.
 
 Code: [`src/volforecast/baselines.py`](../src/volforecast/baselines.py). Notebook: [`04_baselines.ipynb`](../notebooks/04_baselines.ipynb). Tests: [`tests/test_baselines.py`](../tests/test_baselines.py).

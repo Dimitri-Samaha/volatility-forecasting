@@ -1,5 +1,7 @@
 # Checks of extreme prices
 
+[Documentation index](README.md) | [Project README](../README.md)
+
 The Parkinson part of the main target squares the range of the day, so **one wrong High or Low would distort the target of every model**. This page explains how extreme prices were detected and checked, and what was decided.
 
 Code: `find_extreme_wicks`, `clip_to_body` and `apply_known_corrections` in [`src/volforecast/data.py`](../src/volforecast/data.py). Notebook: [`03_data_checks.ipynb`](../notebooks/03_data_checks.ipynb). Tests: [`tests/test_data_checks.py`](../tests/test_data_checks.py).

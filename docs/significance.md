@@ -1,5 +1,7 @@
 # Diebold-Mariano test
 
+[Documentation index](README.md) | [Project README](../README.md)
+
 Is the difference between two models larger than what chance would produce?
 
 Code: [`src/volforecast/significance.py`](../src/volforecast/significance.py). Notebook: [`07_significance.ipynb`](../notebooks/07_significance.ipynb). Tests: [`tests/test_significance.py`](../tests/test_significance.py).

@@ -1,5 +1,7 @@
 # HAR (Heterogeneous AutoRegressive model)
 
+[Documentation index](README.md) | [Project README](../README.md)
+
 A linear regression of future variance on three averages of past variance, after Corsi (2009).
 
 Code: [`src/volforecast/har.py`](../src/volforecast/har.py). Notebook: [`06_har.ipynb`](../notebooks/06_har.ipynb). Tests: [`tests/test_har.py`](../tests/test_har.py). Calendar and embargo: [walk-forward.md](walk-forward.md).

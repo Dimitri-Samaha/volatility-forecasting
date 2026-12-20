@@ -1,5 +1,7 @@
 # The volatility target
 
+[Documentation index](README.md) | [Project README](../README.md)
+
 What the models have to predict, and how it is built.
 
 Code: [`src/volforecast/targets.py`](../src/volforecast/targets.py). Notebooks: [`02_target.ipynb`](../notebooks/02_target.ipynb) (SPY) and [`03_data_checks.ipynb`](../notebooks/03_data_checks.ipynb) (the 9 assets).

@@ -1,5 +1,7 @@
 # Evaluation protocol
 
+[Documentation index](README.md) | [Project README](../README.md)
+
 How every model is scored, so that all are compared in exactly the same way.
 
 Code: [`src/volforecast/evaluation.py`](../src/volforecast/evaluation.py). Tests: [`tests/test_baselines.py`](../tests/test_baselines.py).
