@@ -11,6 +11,7 @@ logger = logging.getLogger(__name__)
 TICKERS = ["SPY", "AAPL", "MSFT", "JPM", "XOM", "JNJ", "PG", "CAT", "NEE"]
 START_DATE = "2005-01-01"
 RAW_DIR = Path(__file__).resolve().parents[2] / "data" / "raw"
+PROCESSED_DIR = Path(__file__).resolve().parents[2] / "data" / "processed"   # computed results (git ignored)
 REQUIRED_COLUMNS = ["Open", "High", "Low", "Close", "Volume"]
 PRICE_COLUMNS = ["Open", "High", "Low", "Close", "Adj Close"]
 

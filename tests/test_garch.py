@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 from arch import arch_model
 
-from volforecast.garch import garch_horizon_sum, garch_walk_forward
+from volforecast.garch import garch_for_assets, garch_horizon_sum, garch_walk_forward
 
 
 def _simulate(n, omega=0.02, alpha=0.08, beta=0.90, seed=0):
@@ -60,3 +60,19 @@ def test_no_leakage_changing_the_future_does_not_change_past_forecasts():
     upto = r.index[p]
     pd.testing.assert_frame_equal(base.loc[:upto], other.loc[:upto])
     assert not np.allclose(base.loc[r.index[p + 150]], other.loc[r.index[p + 150]])   # but later dates do change
+
+
+def test_parallel_run_equals_direct_run_and_second_call_reads_the_cache(tmp_path):
+    returns = {"A": _simulate(900, seed=1), "B": _simulate(900, seed=2)}
+    kwargs = dict(first_train=500, refit_every=100, max_horizon=5)
+    forecasts, params = garch_for_assets(returns, tmp_path, max_workers=2, **kwargs)
+    direct, _ = garch_walk_forward(returns["B"], **kwargs)
+    pd.testing.assert_frame_equal(forecasts["B"], direct)
+    assert list(forecasts) == ["A", "B"] and len(list(tmp_path.glob("garch_*.pkl"))) == 2
+    stamps = {f: f.stat().st_mtime_ns for f in tmp_path.glob("garch_*.pkl")}
+    again, _ = garch_for_assets(returns, tmp_path, max_workers=2, **kwargs)           # read from the files
+    pd.testing.assert_frame_equal(again["A"], forecasts["A"])
+    assert stamps == {f: f.stat().st_mtime_ns for f in tmp_path.glob("garch_*.pkl")}   # nothing was rewritten
+    changed = {"A": returns["A"] * 1.01, "B": returns["B"]}
+    garch_for_assets(changed, tmp_path, max_workers=2, **kwargs)                       # other returns: a new file for A only
+    assert len(list(tmp_path.glob("garch_*.pkl"))) == 3

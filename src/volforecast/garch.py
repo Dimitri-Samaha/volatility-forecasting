@@ -17,9 +17,15 @@ Walk forward, to forecast without ever using the future:
 Only returns are used (no High, Low, Open): this is the information set of a classical GARCH.
 """
 
+import hashlib
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 from arch import arch_model
+
+CACHE_VERSION = 1   # change it when the estimation code changes, to invalidate the saved results
 
 
 def garch_horizon_sum(omega: float, alpha: float, beta: float, next_variance: float, horizon: int) -> float:
@@ -92,3 +98,40 @@ def garch_walk_forward(
     forecasts = pd.concat(pieces)
     forecasts = forecasts[~forecasts.index.duplicated(keep="first")]
     return forecasts, pd.DataFrame(records).set_index("last_training_day")
+
+
+def _cache_path(cache_dir: Path, ticker: str, returns: pd.Series, **kwargs) -> Path:
+    """File name that changes whenever the returns or the settings change."""
+    r = returns.dropna()
+    payload = f"{CACHE_VERSION}|{len(r)}|{r.index[0]}|{r.index[-1]}|{r.sum():.12f}|{sorted(kwargs.items())}"
+    return cache_dir / f"garch_{ticker}_{hashlib.md5(payload.encode()).hexdigest()[:12]}.pkl"
+
+
+def garch_for_assets(
+    returns_by_ticker: dict[str, pd.Series], cache_dir: Path, max_workers: int | None = None, **kwargs
+) -> tuple[dict[str, pd.DataFrame], dict[str, pd.DataFrame]]:
+    """``garch_walk_forward`` for several assets: in parallel, and saved on disk.
+
+    The assets are independent, so each one runs in its own process. A result is saved in ``cache_dir``
+    under a name that depends on the returns and the settings: running again with the same inputs reads
+    the files instead of estimating again (the cache is a local folder written by this function only).
+    ``kwargs`` are passed to ``garch_walk_forward``.
+    """
+    cache_dir = Path(cache_dir)
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    forecasts, params, todo = {}, {}, {}
+    for ticker, returns in returns_by_ticker.items():
+        path = _cache_path(cache_dir, ticker, returns, **kwargs)
+        if path.exists():
+            forecasts[ticker], params[ticker] = pd.read_pickle(path)
+        else:
+            todo[ticker] = (returns, path)
+    if todo:
+        with ProcessPoolExecutor(max_workers=max_workers or min(len(todo), 8)) as pool:
+            futures = {pool.submit(garch_walk_forward, returns, **kwargs): (ticker, path) for ticker, (returns, path) in todo.items()}
+            for future in as_completed(futures):
+                ticker, path = futures[future]
+                forecasts[ticker], params[ticker] = future.result()
+                pd.to_pickle((forecasts[ticker], params[ticker]), path)
+    order = list(returns_by_ticker)
+    return {t: forecasts[t] for t in order}, {t: params[t] for t in order}
