@@ -2,7 +2,7 @@
 
 Walk-forward forecasting of daily volatility: classical baselines (historical volatility, EWMA, GARCH(1,1), HAR) against machine learning models (ridge regression, gradient boosting), compared with QLIKE and MSE and a Diebold-Mariano test.
 
-**Status: work in progress.** Done: data pipeline, volatility targets, evaluation harness, baselines (historical volatility, EWMA), walk forward GARCH(1,1) and walk forward HAR, the Diebold-Mariano test and ridge regression. Next: gradient boosting. Details of every step live in [docs/](docs/); this page gives the summary and the links.
+**Status: work in progress.** Done: data pipeline, volatility targets, evaluation harness, baselines (historical volatility, EWMA), walk forward GARCH(1,1) and walk forward HAR, the Diebold-Mariano test, ridge regression and gradient boosting. Next: external information (VIX, other assets). Details of every step live in [docs/](docs/); this page gives the summary and the links.
 
 ## Key findings so far
 
@@ -10,18 +10,19 @@ Everything below is on 9 US assets, main target, out of sample, ratios of the QL
 
 1. **The proxy matters.** Variance is not observed. Using the daily range and the overnight gap instead of the squared return gives a much less noisy target, and changes which differences between models can be seen ([targets](docs/targets.md)).
 2. **EWMA is a hard baseline.** It beats historical averages of 22 and 252 days, and a GARCH(1,1) fed only with returns does not clearly beat it at short horizons ([baselines](docs/baselines.md), [GARCH](docs/garch.md)).
-3. **HAR is the best model so far** at 1 day (7% better QLIKE, significant for 7 assets out of 9), but at 22 days no model is a significant winner, and the HAR advantage disappears when the target is the squared return ([HAR](docs/har.md), [significance](docs/significance.md)).
+3. **HAR is the best classical model** at 1 day (7% better QLIKE, significant for 7 assets out of 9), but at 22 days no model is a significant winner, and the HAR advantage disappears when the target is the squared return ([HAR](docs/har.md), [significance](docs/significance.md)).
 4. **Ridge regression with 35 inputs does not beat HAR on QLIKE.** It is better on MSE and in the 2020 crisis, and significantly worse than HAR for several assets at short horizons ([ridge](docs/ridge.md)).
-5. **Every model fails in the 2008 crisis**, because it is estimated on three calm years.
+5. **Gradient boosting has the best QLIKE at 1 and 5 days** (7% below HAR, significantly better for 6 and 3 assets out of 9, never worse) and is the only model that holds up in 2008-09 at short horizons. But a **linear control** with the same ratio target and QLIKE type loss does almost as well: the gain comes from a target and a loss suited to a variance, not from non linearity ([boosting](docs/boosting.md)).
+6. **At 22 days nothing clearly beats HAR**, and every model fails in the 2008 crisis at that horizon.
 
-The next question is whether non linear models (gradient boosting) or information outside the asset's own history can improve on HAR.
+The next question is whether information outside the asset's own history (VIX, other assets) can improve on this.
 
 ## Repository layout
 
 ```
 src/volforecast/   code: data, targets, baselines, garch, har, walkforward, evaluation, significance
 tests/             unit tests (hand computed cases, no leakage checks)
-notebooks/         eight notebooks with outputs, one per step (see notebooks/README.md)
+notebooks/         nine notebooks with outputs, one per step (see notebooks/README.md)
 docs/              one page per step and decision (see docs/README.md)
 data/              raw and processed data, not committed
 ```
@@ -46,7 +47,7 @@ Each asset is stored as one CSV file in `data/raw/` (not committed, see "Reprodu
 ## Method
 
 - **Target**: variance of the next $h$ days, measured with a proxy built from daily Open, High, Low, Close (Parkinson range plus overnight gap; squared return as robustness check). See [targets](docs/targets.md).
-- **Models**: historical volatility (22 and 252 days), EWMA ($\lambda=0.94$), GARCH(1,1), HAR, ridge regression. Gradient boosting is next.
+- **Models**: historical volatility (22 and 252 days), EWMA ($\lambda=0.94$), GARCH(1,1), HAR, ridge regression, gradient boosting (with a linear control). External information is next.
 - **Validation**: walk forward, expanding window, re-estimation every 22 days, an embargo for models trained on a forward target. See [walk forward](docs/walk-forward.md).
 - **Losses**: MSE and QLIKE, reported as ratios to the EWMA. See [evaluation](docs/evaluation.md).
 - **Significance**: Diebold-Mariano test with Newey-West variance for overlapping targets. See [significance](docs/significance.md).
@@ -60,9 +61,11 @@ Mean over the 9 assets of the QLIKE ratio to EWMA(0.94), main target, 2008 to 20
 | GARCH(1,1) | 1.01 | 1.02 | 0.93 |
 | HAR | 0.93 | 0.93 | 0.91 |
 | Ridge | 1.02 | 0.99 | 0.93 |
+| Gradient boosting | 0.86 | 0.87 | 0.90 |
 | GARCH(1,1), from 2010 | 0.98 | 0.96 | 0.84 |
 | HAR, from 2010 | 0.92 | 0.91 | 0.83 |
 | Ridge, from 2010 | 0.94 | 0.91 | 0.85 |
+| Gradient boosting, from 2010 | 0.86 | 0.86 | 0.86 |
 
 What these numbers do not say: with squared returns as target HAR's advantage disappears; both models do much worse than EWMA in the 2008 crisis; PG changes conclusions because of one day (the 2010 flash crash). Read [HAR](docs/har.md) and [GARCH](docs/garch.md) before quoting any figure.
 
@@ -80,14 +83,15 @@ Every step, choice and technicality has its own page; [docs/README.md](docs/READ
 | [docs/garch.md](docs/garch.md) | GARCH(1,1), estimation, information control, results |
 | [docs/har.md](docs/har.md) | HAR, embargo, floor, results and caveats |
 | [docs/ridge.md](docs/ridge.md) | Ridge regression, choice of the penalty, results |
+| [docs/boosting.md](docs/boosting.md) | Gradient boosting, the linear control, results |
 | [docs/significance.md](docs/significance.md) | Diebold-Mariano test with Newey-West variance, Holm correction, results |
 | [docs/walk-forward.md](docs/walk-forward.md) | The estimation calendar and the embargo |
 | [docs/decisions.md](docs/decisions.md) | Every decision and whether it was made before or after seeing results |
 | [docs/PLAN.md](docs/PLAN.md) | Plan and deadlines |
 
-Notebooks (run in order): [01 exploration](notebooks/01_exploration.ipynb), [02 target](notebooks/02_target.ipynb), [03 data checks](notebooks/03_data_checks.ipynb), [04 baselines](notebooks/04_baselines.ipynb), [05 GARCH](notebooks/05_garch.ipynb), [06 HAR](notebooks/06_har.ipynb), [07 significance](notebooks/07_significance.ipynb), [08 ridge](notebooks/08_ridge.ipynb).
+Notebooks (run in order): [01 exploration](notebooks/01_exploration.ipynb), [02 target](notebooks/02_target.ipynb), [03 data checks](notebooks/03_data_checks.ipynb), [04 baselines](notebooks/04_baselines.ipynb), [05 GARCH](notebooks/05_garch.ipynb), [06 HAR](notebooks/06_har.ipynb), [07 significance](notebooks/07_significance.ipynb), [08 ridge](notebooks/08_ridge.ipynb), [09 boosting](notebooks/09_boosting.ipynb).
 
-Code in [src/volforecast/](src/volforecast/): `data.py`, `targets.py`, `baselines.py`, `evaluation.py`, `garch.py`, `har.py`, `walkforward.py`, `significance.py`, `ridge.py`. Tests in [tests/](tests/).
+Code in [src/volforecast/](src/volforecast/): `data.py`, `targets.py`, `baselines.py`, `evaluation.py`, `garch.py`, `har.py`, `walkforward.py`, `significance.py`, `ridge.py`, `boosting.py`. Tests in [tests/](tests/).
 
 ## Limitations
 
@@ -133,7 +137,7 @@ python -m volforecast.data      # downloads the prices into data/raw (not commit
 pytest                          # all tests
 ```
 
-Then run the notebooks 01 to 08 in order. Prices come from Yahoo Finance and are rewritten over time (see above), so a new download will not reproduce the numbers bit for bit. GARCH estimations are cached in `data/processed/` (not committed); the first run of notebook 05 takes about a minute on a multi core machine.
+Then run the notebooks 01 to 09 in order. Prices come from Yahoo Finance and are rewritten over time (see above), so a new download will not reproduce the numbers bit for bit. GARCH estimations are cached in `data/processed/` (not committed); the first run of notebook 05 takes about a minute on a multi core machine.
 
 ## License
 

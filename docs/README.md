@@ -8,7 +8,7 @@ One page per step, choice and technicality. The pages follow the order of the wo
 
 - **In 10 minutes**: the [project README](../README.md), then [decisions](decisions.md).
 - **To judge the methodology**: [targets](targets.md), [evaluation](evaluation.md), [walk forward](walk-forward.md), [significance](significance.md).
-- **To judge the models**: [baselines](baselines.md), [GARCH](garch.md), [HAR](har.md), [ridge](ridge.md).
+- **To judge the models**: [baselines](baselines.md), [GARCH](garch.md), [HAR](har.md), [ridge](ridge.md), [boosting](boosting.md).
 - **To check the data**: [data](data.md), [data checks](data-checks.md).
 
 ## The pages
@@ -24,6 +24,7 @@ One page per step, choice and technicality. The pages follow the order of the wo
 | 5. Models | [garch.md](garch.md) | What do a fitted model and a return to the mean add? | [05](../notebooks/05_garch.ipynb) |
 | 5. Models | [har.md](har.md) | What does a regression on three horizons add? | [06](../notebooks/06_har.ipynb) |
 | 5. Models | [ridge.md](ridge.md) | Do more inputs and a penalty beat HAR? | [08](../notebooks/08_ridge.ipynb) |
+| 5. Models | [boosting.md](boosting.md) | Do trees add something, and where does the gain come from? | [09](../notebooks/09_boosting.ipynb) |
 | 6. Inference | [significance.md](significance.md) | Are the differences between models real? | [07](../notebooks/07_significance.ipynb) |
 | Across | [decisions.md](decisions.md) | Every choice, and was it made before or after seeing results? | all |
 | Across | [PLAN.md](PLAN.md) | Plan and progress | none |

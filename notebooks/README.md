@@ -12,9 +12,10 @@ Run them in order: each one uses the code of `src/volforecast/` and the conclusi
 | [06_har](06_har.ipynb) | Does HAR beat both? | [HAR](../docs/har.md) |
 | [07_significance](07_significance.ipynb) | Which differences are statistically significant? | [significance](../docs/significance.md) |
 | [08_ridge](08_ridge.ipynb) | Does a penalized regression with 35 inputs beat HAR? | [ridge](../docs/ridge.md) |
+| [09_boosting](09_boosting.ipynb) | Does gradient boosting beat HAR, and where does the gain come from? | [boosting](../docs/boosting.md) |
 
 Notes:
 
 - Notebooks are committed **with their outputs**, so they can be read on GitHub without running anything.
-- Notebooks 05 to 08 estimate GARCH on 9 assets (about 2 minutes in sequence). The estimations run in parallel and are cached in `data/processed/` (not committed): the first run takes about a minute, later runs a few seconds.
+- Notebooks 05 to 09 estimate GARCH and boosting on 9 assets. The estimations run in parallel and are cached in `data/processed/` (not committed): the first run of notebook 05 takes about a minute and that of notebook 09 about 10 minutes, later runs a few seconds.
 - Figures and tables are produced inside the notebooks; nothing is written outside `data/processed/`.
