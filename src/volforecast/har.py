@@ -19,7 +19,6 @@ for training, because the target of row t needs the days t+1..t+h. Without this 
 would be trained with variances that are dated after T.
 """
 
-import numpy as np
 import pandas as pd
 import statsmodels.api as sm
 

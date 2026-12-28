@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 from sklearn.metrics import mean_gamma_deviance
 
-from volforecast.boosting import boosting_inputs, boosting_walk_forward, gamma_glm_walk_forward
+from volforecast.boosting import boosting_inputs, boosting_walk_forward, gamma_glm_walk_forward, HAR_COLUMNS
 from volforecast.har import har_walk_forward
 from volforecast.targets import daily_variance
 
@@ -86,3 +86,16 @@ def test_linear_control_has_no_look_ahead_and_is_positive():
     before = base.index[base.index <= df.index[300]]
     pd.testing.assert_frame_equal(base.loc[before], new.loc[before])
     assert (base > 0).all().all()
+
+
+def test_har_columns_control_uses_only_the_three_har_variables():
+    df = _ohlcv(400)
+    kw = dict(horizons=(1,), first_train=200, refit_every=20, validation_rows=60, alphas=(1e-2,))
+    narrow, _ = gamma_glm_walk_forward(df, columns=HAR_COLUMNS, **kw)
+    full, _ = gamma_glm_walk_forward(df, **kw)
+    assert (narrow > 0).all().all() and narrow.index.equals(full.index)
+    assert not np.allclose(narrow[1], full[1])                # fewer inputs, different forecasts
+    changed = df.copy()                                        # the narrow model ignores the volume entirely
+    changed["Volume"] = changed["Volume"] * np.linspace(1, 5, len(df))
+    same, _ = gamma_glm_walk_forward(changed, columns=HAR_COLUMNS, **kw)
+    np.testing.assert_allclose(narrow[1], same[1], rtol=1e-9)

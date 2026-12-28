@@ -18,7 +18,7 @@ $$\hat b_\lambda = \arg\min_b\ \tfrac1n\|y - Zb\|^2 + \lambda\|b\|^2 \quad\Longl
 
 with $Z$ and $y$ centred and scaled. For $\lambda>0$ the matrix $Z^\top Z+n\lambda I$ is positive definite, so the solution exists and is unique (a regression with collinear inputs would not be solvable by plain OLS). In the singular value decomposition $Z=UDV^\top$, each principal direction $i$ is multiplied by $d_i^2/(d_i^2+n\lambda)$: directions that carry little information are shrunk the most. The forecast of the variance summed over $h$ days is $h$ times the fitted value, as for HAR. `scikit-learn` is used only in the tests, to check the closed form.
 
-### The inputs (35, all from the asset's own history)
+### The inputs (34, all from the asset's own history)
 
 | Group | Variables |
 |---|---|
@@ -63,7 +63,7 @@ Same sample as notebooks 05 to 07 (from 2008), 9 assets, main target. QLIKE rati
 
 - **Ridge does not beat HAR on QLIKE.** Against HAR it is significantly worse for 4, 3 and 1 assets (horizons 1, 5, 22) over the whole sample ([significance.md](significance.md)).
 - **On MSE it is better**: 0.95, 1.09, 0.95 against 0.97, 1.20, 1.01 for HAR, significantly better for 3, 1 and 2 assets and never significantly worse.
-- **It is the best model in 2020** and better than HAR in 2008-09 at horizons 5 and 22, but not at horizon 1 (QLIKE 1.91 against 0.96).
+- **In 2020 it beats every earlier model** (boosting and the linear control later do better at 1 day), and it is better than HAR in 2008-09 at horizons 5 and 22, but not at horizon 1 (QLIKE 1.91 against 0.96).
 - The chosen $\lambda$ is large (median about 1.2): for most assets the validation wants a very constrained model. At horizon 22 it sits at an edge of the grid in 42% of estimations (for AAPL and PG at the lowest value, almost no penalty). A wider grid on the upper side (exploratory, decided after seeing this) does not improve the results.
 - With the squared return as target the QLIKE advantage of HAR disappears and ridge's MSE advantage remains.
 
@@ -71,7 +71,8 @@ A plausible explanation, **not proven**: a regression in levels fitted by least 
 
 ## Limits
 
-- Linear: no interaction or non linearity (gradient boosting is the next step).
+- Linear: no interaction or non linearity (see [boosting.md](boosting.md)).
 - A single validation block for $\lambda$; no repeated blocks.
 - Fitted in levels of variance; a version in logarithms was not tested.
 - Only the asset's own history is used.
+- The inputs did not help ridge, but notebook 09 shows that similar inputs do help once the target is a ratio and the loss is of the QLIKE type ([boosting.md](boosting.md)).

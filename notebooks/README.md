@@ -11,8 +11,9 @@ Run them in order: each one uses the code of `src/volforecast/` and the conclusi
 | [05_garch](05_garch.ipynb) | Does GARCH(1,1) beat the EWMA, and is it the model or the information? | [GARCH](../docs/garch.md) |
 | [06_har](06_har.ipynb) | Does HAR beat both? | [HAR](../docs/har.md) |
 | [07_significance](07_significance.ipynb) | Which differences are statistically significant? | [significance](../docs/significance.md) |
-| [08_ridge](08_ridge.ipynb) | Does a penalized regression with 35 inputs beat HAR? | [ridge](../docs/ridge.md) |
+| [08_ridge](08_ridge.ipynb) | Does a penalized regression with 34 inputs beat HAR? | [ridge](../docs/ridge.md) |
 | [09_boosting](09_boosting.ipynb) | Does gradient boosting beat HAR, and where does the gain come from? | [boosting](../docs/boosting.md) |
+| [10_summary_figures](10_summary_figures.ipynb) | The three summary figures used in the README | none |
 
 Notes:
 

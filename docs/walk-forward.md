@@ -4,7 +4,7 @@
 
 How every model is estimated and scored without ever using the future.
 
-Code: [`src/volforecast/walkforward.py`](../src/volforecast/walkforward.py) (calendar), used by [`garch.py`](../src/volforecast/garch.py) and [`har.py`](../src/volforecast/har.py). Tests: [`tests/test_har.py`](../tests/test_har.py), [`tests/test_garch.py`](../tests/test_garch.py).
+Code: [`src/volforecast/walkforward.py`](../src/volforecast/walkforward.py) (calendar), used by [`garch.py`](../src/volforecast/garch.py), [`har.py`](../src/volforecast/har.py), [`ridge.py`](../src/volforecast/ridge.py) and [`boosting.py`](../src/volforecast/boosting.py). Tests: [`tests/test_har.py`](../tests/test_har.py), [`tests/test_garch.py`](../tests/test_garch.py).
 
 ## Why not a random split
 
@@ -31,7 +31,7 @@ forecasts:        rows T0 .. T0+21 use params(T0); rows T1 .. T1+21 use params(T
 - **Parameters** (GARCH $\omega,\alpha,\beta$; HAR coefficients) change only every 22 days. Estimating every day would cost 22 times more for a change that is tiny between two consecutive days.
 - **Data** enters every day. A forecast on day $t$ uses the return or variance of day $t$.
 
-## The embargo (HAR, and later ridge and boosting)
+## The embargo (HAR, ridge, boosting)
 
 Training a HAR needs a **target**: the realized variance of the next $h$ days. The target of row $t$ is $y_t^{(h)} = \sum_{j=1}^{h} v_{t+j}$.
 
@@ -66,7 +66,7 @@ An expanding window uses all history and gives stable estimates; a rolling windo
 
 ## What it does not solve
 
-- **Hyperparameters.** For ridge and boosting, the penalty or the depth must be chosen without looking at the test period. It will be done by an inner validation inside the training window, described when those models are added.
-- **Overlapping targets.** For $h > 1$ the targets of consecutive days share $h-1$ days, so forecast errors are autocorrelated. Standard errors of a loss difference must then use a Newey-West variance in the Diebold-Mariano test (planned, not yet done). Until then, differences between models are descriptive, not tested.
+- **Hyperparameters.** For ridge and boosting, the penalty or the depth must be chosen without looking at the test period. It is done by an inner validation inside the training window, see [ridge.md](ridge.md) and [boosting.md](boosting.md).
+- **Overlapping targets.** For $h > 1$ the targets of consecutive days share $h-1$ days, so forecast errors are autocorrelated. Standard errors of a loss difference must then use a Newey-West variance in the Diebold-Mariano test, see [significance.md](significance.md).
 - **Look-ahead in choices.** Walk forward protects the parameters, not the decisions of the analyst. Items decided after seeing results are listed in [decisions.md](decisions.md).
 - **Start of the sample.** The first 756 rows have no forecast, so scores start in 2008, and the 2008 crisis is scored with a model estimated on three calm years.

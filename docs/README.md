@@ -26,8 +26,9 @@ One page per step, choice and technicality. The pages follow the order of the wo
 | 5. Models | [ridge.md](ridge.md) | Do more inputs and a penalty beat HAR? | [08](../notebooks/08_ridge.ipynb) |
 | 5. Models | [boosting.md](boosting.md) | Do trees add something, and where does the gain come from? | [09](../notebooks/09_boosting.ipynb) |
 | 6. Inference | [significance.md](significance.md) | Are the differences between models real? | [07](../notebooks/07_significance.ipynb) |
+| Summary | [project README](../README.md) | The results in three figures | [10](../notebooks/10_summary_figures.ipynb) |
 | Across | [decisions.md](decisions.md) | Every choice, and was it made before or after seeing results? | all |
-| Across | [PLAN.md](PLAN.md) | Plan and progress | none |
+| Across | [PLAN.md](PLAN.md) | Scope and progress | none |
 
 ## Conventions used in all pages
 

@@ -13,13 +13,11 @@ With $y$ the target (realized variance over the horizon) and $f$ the forecast:
 - **Squared error**: $(y - f)^2$.
 - **QLIKE**: $\dfrac{y}{f} - \ln\dfrac{y}{f} - 1$. It is 0 when $y = f$ and positive otherwise.
 
-**Why two losses.** Write $f = y(1+\varepsilon)$ with $\varepsilon$ the relative error. Then the squared error is $y^2\varepsilon^2$: for the same relative error it grows with the square of the variance level. SPY's crisis windows are 3% of the days but about a third of the sum of squared returns, and the variance is about 14 times higher there, so a crisis day weighs about 200 times more than a calm day in the squared error. QLIKE depends only on $\varepsilon$:
+**Why two losses.** Write $f = y(1+\varepsilon)$ with $\varepsilon$ the relative error. Then the squared error is $y^2\varepsilon^2$: for the same relative error it grows with the square of the variance level. SPY's crisis windows are 3% of the days but about a third of the sum of squared returns, and the variance is about 15 times higher there, so a crisis day weighs about 200 times more than a calm day in the squared error. QLIKE depends only on $\varepsilon$:
 
 $$L(cy, cf) = \frac{cy}{cf} - \ln\frac{cy}{cf} - 1 = L(y, f),$$
 
 it is **scale invariant**: an error of 40% costs the same in a calm period and in a crisis. QLIKE is also asymmetric: under-forecasting the variance costs more than over-forecasting it by the same factor. The two losses answer different questions, and a conclusion that holds for both is more solid. Both are known to rank models correctly with an unbiased proxy of the variance (Patton, 2011).
-
-A toy example where the ranking reverses: 950 calm days (variance 1) and 50 crisis days (variance 25), one model good in crises and mediocre in calm times, another the opposite. The squared error prefers the first by a factor of 17, QLIKE prefers the second by a factor of 9.
 
 ## The harness
 
@@ -45,7 +43,7 @@ The crisis windows and the split `crises` / `outside crises` were defined before
 
 ## Reporting
 
-Losses are reported as **ratios to a reference model** (`ewma94`) on the same asset, horizon, target and sample, then averaged over the assets: below 1 means better than the reference. Absolute values of QLIKE (0.2 to 0.6) mean nothing alone. Each comparison is shown for the **main target** and the **robustness target** (squared returns), and for the 8 assets without PG, whose flash crash can flip a conclusion (see [data-checks.md](data-checks.md)).
+Losses are reported as **ratios to a reference model** (`ewma94`) on the same asset, horizon, target and sample, then averaged over the assets: below 1 means better than the reference. Absolute values of QLIKE (0.2 to 0.6) mean nothing alone. Each comparison is shown for the **main target** and the **robustness target** (squared returns), and, for GARCH, HAR and the machine learning models, also on the 8 assets without PG, whose flash crash can flip a conclusion (see [data-checks.md](data-checks.md)).
 
 ## What is not done yet
 

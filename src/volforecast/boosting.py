@@ -124,6 +124,7 @@ def boosting_walk_forward(
 
 
 ALPHAS = tuple(np.logspace(-4, 1, 6))
+HAR_COLUMNS = ("v_lag0", "w", "log_m")
 
 
 def gamma_glm_walk_forward(
@@ -133,10 +134,14 @@ def gamma_glm_walk_forward(
     refit_every: int = 22,
     alphas=ALPHAS,
     validation_rows: int = 252,
+    columns: tuple[str, ...] | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """The LINEAR control of the boosting model: same inputs, same ratio target, same gamma loss (log link), same
     walk forward and validation, but the log of the predicted ratio is a linear function of the (scaled) inputs and not
     a sum of trees. A penalty ``alpha`` (ridge type) is chosen on the validation block by QLIKE.
+
+    ``columns`` restricts the inputs (default: all). With ``columns=HAR_COLUMNS`` the model is the HAR regression in the
+    same ratio form with the same loss: the day, the week and the month (divided by the month) and the log level.
 
     Comparing it with the boosting separates what comes from the target and the loss (shared) from what comes from
     the non linearity (boosting only).
@@ -144,6 +149,8 @@ def gamma_glm_walk_forward(
     v = daily_variance(df, "parkinson_overnight")
     start = v.first_valid_index()
     x, m = boosting_inputs(df)
+    if columns is not None:
+        x = x[list(columns)]
     x, m, v = x.loc[start:], m.loc[start:], v.loc[start:]
     xv, mv = x.to_numpy(), m.to_numpy()
     ratios = {h: (v.rolling(h).mean().shift(-h) / m).to_numpy() for h in horizons}

@@ -61,7 +61,7 @@ Costs: it depends on High and Low, so one extreme print can dominate a day; it a
 
 Cost: noise. It is also exactly 0 on 11 to 50 days per asset (the close is unchanged), which makes QLIKE infinite; see [evaluation.md](evaluation.md).
 
-**Use.** Every model is fitted and scored on the main target. The scoring is then repeated on the robustness target, and a ranking that changes is reported as it is. The choice was made before any model was fitted, so that it could not be tuned to favour one.
+**Use.** Models are fed and fitted with the main proxy (except GARCH, which uses returns, and the controls `ewma94_r2` and `har_r2`) and scored on the main target. The scoring is then repeated on the robustness target, and a ranking that changes is reported as it is. The choice was made before any model was fitted, so that it could not be tuned to favour one.
 
 Parkinson and Garman-Klass alone are not kept as targets, to keep the scope under control.
 

@@ -15,7 +15,8 @@ dependencies = [
     "scipy",         # statistical distributions (Diebold-Mariano p-values)
     "statsmodels",   # OLS for HAR, autocorrelation diagnostics
     "arch",          # GARCH(1,1) estimation
-    "scikit-learn",  # ridge, gradient boosting, time-series splits
+    "scikit-learn",  # gradient boosting, gamma regression; ridge is checked against it
+    "threadpoolctl", # one thread per process in the parallel estimations
     "yfinance",      # free daily OHLC prices
     "matplotlib",    # figures
 ]

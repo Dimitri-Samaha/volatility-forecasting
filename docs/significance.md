@@ -50,6 +50,8 @@ See [07_significance.ipynb](../notebooks/07_significance.ipynb). In short, on th
 - GARCH against EWMA: significant for 2 assets at each horizon (SPY, AAPL) over the whole sample.
 - With the MSE or with the squared return as target, almost nothing is significant: the HAR advantage depends on the proxy ([har.md](har.md)).
 
+The tests for ridge, boosting and the linear controls are in [ridge.md](ridge.md) and [boosting.md](boosting.md). Boosting against HAR survives the Holm correction for 5 assets at horizon 1 and 2 at horizon 5.
+
 ## Limits
 
 - **Assets are correlated.** The 9 tests are not independent; Holm is conservative for independent tests and still does not give a joint test. No pooled test across assets was done.

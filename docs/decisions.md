@@ -22,12 +22,12 @@ Every choice made in the project, what was considered, and **whether it was fixe
 | GARCH starting points | one start | three starts, best likelihood | **after** an anomaly in the first results (CAT) | [garch.md](garch.md) |
 | Model of HAR | log variance, other lags | levels, lags 1, 5, 22 | before | [har.md](har.md) |
 | HAR floor | none | smallest training mean variance, never triggered | before | [har.md](har.md) |
-| Ridge inputs | add external signals at once; fewer inputs | 35 inputs from the asset's own history | before | [ridge.md](ridge.md) |
+| Ridge inputs | add external signals at once; fewer inputs | 34 inputs from the asset's own history | before | [ridge.md](ridge.md) |
 | Ridge penalty | fixed lambda; cross validation on shuffled folds | lambda chosen by QLIKE on the last 252 allowed rows, with embargo, grid of 12 values | before | [ridge.md](ridge.md) |
 | Wider lambda grid (16 values up to 1000) | | added as a sensitivity check | **after** seeing the grid edge chosen often, exploratory | [ridge.md](ridge.md) |
 | Boosting target and loss | level target, squared error | ratio $y/m$, gamma loss (= QLIKE) | before | [boosting.md](boosting.md) |
 | Boosting hyperparameters | tune all | rate 0.05, leaf 100, L2 1 fixed; depth {2, 3} and trees by validation | before | [boosting.md](boosting.md) |
-| Linear control (same ratio target and gamma loss) | none | added | **after** seeing the boosting results, exploratory | [boosting.md](boosting.md) |
+| Two linear controls (34 inputs, and HAR's 3 inputs, with the ratio target and the gamma loss) | none | added | **after** seeing the boosting results, exploratory | [boosting.md](boosting.md) |
 | Significance test | none; bootstrap | Diebold-Mariano, Bartlett lags h-1, HLN correction, Holm over 9 assets | before | [significance.md](significance.md) |
 | Standard scoring samples: whole, outside crises, crises | | | before | [evaluation.md](evaluation.md) |
 | Samples "from 2010", "crisis 2008-09", "crisis 2020" | | added | **after** seeing the first GARCH results, so exploratory | [evaluation.md](evaluation.md) |
@@ -37,5 +37,5 @@ Every choice made in the project, what was considered, and **whether it was fixe
 - The universe is 9 assets, all large and liquid US stocks: results may not extend to small caps or other markets.
 - The Diebold-Mariano test is run per asset on correlated assets, and its overlap correction is imperfect at 22 days ([significance.md](significance.md)).
 - The main target and HAR share the same proxy, which may favour HAR ([har.md](har.md)).
-- HAR was not fitted in the ratio form with a QLIKE type loss, so the comparison with boosting mixes model, target and loss ([boosting.md](boosting.md)).
+- The ratio target and the gamma loss were introduced together, so their separate contributions are not known ([boosting.md](boosting.md)).
 - Several comparisons are made (3 horizons, 9 assets, several samples). Without a correction for multiple testing, a few "wins" are expected by chance.
