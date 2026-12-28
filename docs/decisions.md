@@ -22,6 +22,9 @@ Every choice made in the project, what was considered, and **whether it was fixe
 | GARCH starting points | one start | three starts, best likelihood | **after** an anomaly in the first results (CAT) | [garch.md](garch.md) |
 | Model of HAR | log variance, other lags | levels, lags 1, 5, 22 | before | [har.md](har.md) |
 | HAR floor | none | smallest training mean variance, never triggered | before | [har.md](har.md) |
+| Ridge inputs | add external signals at once; fewer inputs | 35 inputs from the asset's own history | before | [ridge.md](ridge.md) |
+| Ridge penalty | fixed lambda; cross validation on shuffled folds | lambda chosen by QLIKE on the last 252 allowed rows, with embargo, grid of 12 values | before | [ridge.md](ridge.md) |
+| Wider lambda grid (16 values up to 1000) | | added as a sensitivity check | **after** seeing the grid edge chosen often, exploratory | [ridge.md](ridge.md) |
 | Significance test | none; bootstrap | Diebold-Mariano, Bartlett lags h-1, HLN correction, Holm over 9 assets | before | [significance.md](significance.md) |
 | Standard scoring samples: whole, outside crises, crises | | | before | [evaluation.md](evaluation.md) |
 | Samples "from 2010", "crisis 2008-09", "crisis 2020" | | added | **after** seeing the first GARCH results, so exploratory | [evaluation.md](evaluation.md) |

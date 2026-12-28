@@ -8,8 +8,8 @@
 | 31 Jan | Baselines: historical vol and EWMA, evaluation harness (MSE, QLIKE) | done |
 | 14 Feb | GARCH(1,1) with arch, then HAR | done |
 | 28 Feb | Walk-forward framework, leakage test, first baseline table | done |
-| 21 Mar | Ridge | next |
-| 11 Apr | Gradient boosting |  |
+| 21 Mar | Ridge | done |
+| 11 Apr | Gradient boosting | next |
 | 25 Apr | Diebold-Mariano test, error analysis by regime | Diebold-Mariano done; error analysis by regime is partly in notebooks 05 to 07 |
 | 2 May | Freeze experiments, final figures |  |
 | 16 May | Neural network, only if everything else is done |  |
@@ -17,4 +17,4 @@
 | 6 Jun | Make the repo public, add to CV |  |
 
 
-The project is ahead of this schedule: the work done so far was planned for Dec to Feb and is finished. Machine learning is next.
+The project is ahead of this schedule: the work done so far was planned for Dec to Feb and is finished. Ridge is done, gradient boosting is next.
